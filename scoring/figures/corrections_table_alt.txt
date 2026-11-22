@@ -1,0 +1,1 @@
+A table of the 8 answers, out of 60 hand-scored agent answers, whose label changed on a second read: 6 from no to yes, 1 from no to unclear and 1 from unclear to yes. Each row shows a random row id, the question (q1 to q3), the first and corrected labels, and the claim that was flagged, shortened from the scoring notes.
