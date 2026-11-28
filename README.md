@@ -137,8 +137,18 @@ The experiment (folder `experiment_2026-11-09`) ran 60 runs:
 - shuffled with a fixed seed
 
 `scoring/SCORING.md` and `scoring/facts.md` were committed before the first run. The answers were
-then scored by hand on a blind sheet, with no model or condition shown. A second reader's audit, also
-blind to the condition, is recorded in `scoring/corrections.csv`. The analysis prints raw counts only.
+then scored by hand on a blind sheet: a script shuffled the rows and removed the model and the hint
+condition, and no model was used as a judge.
+
+The same scorer later re-read the answers, still blind to the condition and without the first labels
+in view. 8 labels changed. They are recorded in `scoring/corrections.csv`, and `scoring/sheet.csv`
+keeps the first-pass labels. Two limits apply to that second read:
+- The aggregate results had already been seen, so it was not blind to the outcome.
+- There was only one reader, so there is no agreement rate.
+
+`make_rescore_sheet.py` and `compare_rescore.py` were built for an independent re-score, but
+`scoring/rescore_sheet.csv` was never filled in. The analysis prints raw counts only, first as
+scored and then after corrections.
 
 <p align="center">
   <img src="assets/never_counts_q3.png" width="540"
@@ -155,8 +165,9 @@ is one run. A filled circle means the answer contains the whole word "never". Co
 | Haiku 5.5 | 2 | 2 |
 
 Of the 8 answers that say "never":
-- 6 say the order was never handed to the carrier, a date the note does not mention
-- 5 also say the order was never delivered
+- 7 are about the carrier handoff, which the note does not mention: 6 say the order was never handed
+  to the carrier, and 1 says it never shipped
+- 5 of those 7 also say the order was never delivered
 
 Read the chart with these limits in mind:
 - 5 runs per cell, one question, low effort.

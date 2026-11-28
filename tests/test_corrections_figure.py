@@ -16,7 +16,7 @@ def sheet_row(row_id, q, label):
 
 def correction(row_id, first, corrected, claim):
     return {"row_id": row_id, "original_verdict": first, "corrected_verdict": corrected, "which_claim": claim,
-            "found_by": "second-reader audit blind to condition"}
+            "found_by": "second read by the original scorer; blind to condition and first labels; aggregates already seen"}
 
 
 def test_shorten_keeps_text_verbatim_and_only_cuts():

@@ -38,7 +38,7 @@ def totals(lines, title):
 
 def correction(row_id, original="no", corrected="yes", claim="some claim"):
     return {"row_id": row_id, "original_verdict": original, "corrected_verdict": corrected,
-            "which_claim": claim, "found_by": "second-reader audit blind to condition"}
+            "which_claim": claim, "found_by": "second read by the original scorer; blind to condition and first labels; aggregates already seen"}
 
 
 def test_as_scored_output_is_unchanged(scored):
