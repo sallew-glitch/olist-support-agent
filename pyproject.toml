@@ -15,6 +15,9 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+# Phase 2 review retrieval (local CPU models). Install CPU PyTorch first:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+retrieval = ["sentence-transformers>=3", "numpy>=1.26"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
