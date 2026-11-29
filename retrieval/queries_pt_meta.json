@@ -1,0 +1,249 @@
+{
+  "model": "claude-haiku-5-5",
+  "request_params": {
+    "model": "claude-haiku-5-5",
+    "output_config": {
+      "effort": "low"
+    },
+    "thinking_param_sent": false,
+    "sampling_params_sent": []
+  },
+  "system_prompt": "Translate the English search query you are given into natural Brazilian Portuguese. Reply with the translation only: no quotes, no notes, no alternatives.",
+  "max_tokens": 1024,
+  "translated_at_utc": "2026-11-29T20:56:17Z",
+  "summary": {
+    "calls": 25,
+    "input_tokens": 1656,
+    "output_tokens": 399,
+    "estimated_cost_usd": 0.000365,
+    "retries": 0,
+    "latency_ms_p50": 676.8
+  },
+  "calls": [
+    {
+      "label": "r01",
+      "input_tokens": 68,
+      "output_tokens": 17,
+      "estimated_cost_usd": 1.53e-05,
+      "latency_ms": 855.1,
+      "attempts": 1,
+      "stop_reason": "end_turn"
+    },
+    {
+      "label": "r02",
+      "input_tokens": 69,
+      "output_tokens": 18,
+      "estimated_cost_usd": 1.59e-05,
+      "latency_ms": 647.0,
+      "attempts": 1,
+      "stop_reason": "end_turn"
+    },
+    {
+      "label": "r03",
+      "input_tokens": 70,
+      "output_tokens": 20,
+      "estimated_cost_usd": 1.7e-05,
+      "latency_ms": 651.8,
+      "attempts": 1,
+      "stop_reason": "end_turn"
+    },
+    {
+      "label": "r04",
+      "input_tokens": 68,
+      "output_tokens": 16,
+      "estimated_cost_usd": 1.48e-05,
+      "latency_ms": 722.4,
+      "attempts": 1,
+      "stop_reason": "end_turn"
+    },
+    {
+      "label": "r05",
+      "input_tokens": 62,
+      "output_tokens": 14,
+      "estimated_cost_usd": 1.32e-05,
+      "latency_ms": 633.4,
+      "attempts": 1,
+      "stop_reason": "end_turn"
+    },
+    {
+      "label": "r06",
+      "input_tokens": 66,
+      "output_tokens": 24,
+      "estimated_cost_usd": 1.86e-05,
+      "latency_ms": 727.9,
+      "attempts": 1,
+      "stop_reason": "end_turn"
+    },
+    {
+      "label": "r07",
+      "input_tokens": 67,
+      "output_tokens": 20,
+      "estimated_cost_usd": 1.67e-05,
+      "latency_ms": 684.1,
+      "attempts": 1,
+      "stop_reason": "end_turn"
+    },
+    {
+      "label": "r08",
+      "input_tokens": 69,
+      "output_tokens": 20,
+      "estimated_cost_usd": 1.69e-05,
+      "latency_ms": 692.8,
+      "attempts": 1,
+      "stop_reason": "end_turn"
+    },
+    {
+      "label": "r09",
+      "input_tokens": 68,
+      "output_tokens": 20,
+      "estimated_cost_usd": 1.6800000000000002e-05,
+      "latency_ms": 659.2,
+      "attempts": 1,
+      "stop_reason": "end_turn"
+    },
+    {
+      "label": "r10",
+      "input_tokens": 68,
+      "output_tokens": 15,
+      "estimated_cost_usd": 1.43e-05,
+      "latency_ms": 661.9,
+      "attempts": 1,
+      "stop_reason": "end_turn"
+    },
+    {
+      "label": "r11",
+      "input_tokens": 72,
+      "output_tokens": 22,
+      "estimated_cost_usd": 1.8200000000000002e-05,
+      "latency_ms": 695.9,
+      "attempts": 1,
+      "stop_reason": "end_turn"
+    },
+    {
+      "label": "r12",
+      "input_tokens": 66,
+      "output_tokens": 13,
+      "estimated_cost_usd": 1.31e-05,
+      "latency_ms": 608.7,
+      "attempts": 1,
+      "stop_reason": "end_turn"
+    },
+    {
+      "label": "r13",
+      "input_tokens": 70,
+      "output_tokens": 20,
+      "estimated_cost_usd": 1.7e-05,
+      "latency_ms": 681.4,
+      "attempts": 1,
+      "stop_reason": "end_turn"
+    },
+    {
+      "label": "r14",
+      "input_tokens": 68,
+      "output_tokens": 19,
+      "estimated_cost_usd": 1.63e-05,
+      "latency_ms": 680.2,
+      "attempts": 1,
+      "stop_reason": "end_turn"
+    },
+    {
+      "label": "r15",
+      "input_tokens": 65,
+      "output_tokens": 15,
+      "estimated_cost_usd": 1.4e-05,
+      "latency_ms": 674.7,
+      "attempts": 1,
+      "stop_reason": "end_turn"
+    },
+    {
+      "label": "r16",
+      "input_tokens": 63,
+      "output_tokens": 10,
+      "estimated_cost_usd": 1.13e-05,
+      "latency_ms": 611.0,
+      "attempts": 1,
+      "stop_reason": "end_turn"
+    },
+    {
+      "label": "r17",
+      "input_tokens": 65,
+      "output_tokens": 11,
+      "estimated_cost_usd": 1.2e-05,
+      "latency_ms": 676.8,
+      "attempts": 1,
+      "stop_reason": "end_turn"
+    },
+    {
+      "label": "r18",
+      "input_tokens": 67,
+      "output_tokens": 20,
+      "estimated_cost_usd": 1.67e-05,
+      "latency_ms": 684.9,
+      "attempts": 1,
+      "stop_reason": "end_turn"
+    },
+    {
+      "label": "r19",
+      "input_tokens": 64,
+      "output_tokens": 10,
+      "estimated_cost_usd": 1.14e-05,
+      "latency_ms": 732.4,
+      "attempts": 1,
+      "stop_reason": "end_turn"
+    },
+    {
+      "label": "r20",
+      "input_tokens": 63,
+      "output_tokens": 10,
+      "estimated_cost_usd": 1.13e-05,
+      "latency_ms": 609.5,
+      "attempts": 1,
+      "stop_reason": "end_turn"
+    },
+    {
+      "label": "r21",
+      "input_tokens": 65,
+      "output_tokens": 15,
+      "estimated_cost_usd": 1.4e-05,
+      "latency_ms": 623.8,
+      "attempts": 1,
+      "stop_reason": "end_turn"
+    },
+    {
+      "label": "r22",
+      "input_tokens": 64,
+      "output_tokens": 15,
+      "estimated_cost_usd": 1.3899999999999999e-05,
+      "latency_ms": 683.5,
+      "attempts": 1,
+      "stop_reason": "end_turn"
+    },
+    {
+      "label": "r23",
+      "input_tokens": 64,
+      "output_tokens": 11,
+      "estimated_cost_usd": 1.19e-05,
+      "latency_ms": 698.7,
+      "attempts": 1,
+      "stop_reason": "end_turn"
+    },
+    {
+      "label": "r24",
+      "input_tokens": 63,
+      "output_tokens": 10,
+      "estimated_cost_usd": 1.13e-05,
+      "latency_ms": 665.3,
+      "attempts": 1,
+      "stop_reason": "end_turn"
+    },
+    {
+      "label": "r25",
+      "input_tokens": 62,
+      "output_tokens": 14,
+      "estimated_cost_usd": 1.32e-05,
+      "latency_ms": 648.6,
+      "attempts": 1,
+      "stop_reason": "end_turn"
+    }
+  ]
+}

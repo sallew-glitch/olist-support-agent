@@ -107,3 +107,29 @@ Recorded after building the index and before any query was run. The rules above 
   seconds.
 - **Read-only access:** FTS5 reads `PRAGMA data_version`. The read-only authorizer now allows that one
   pragma as a read only.
+- **R4 filters first:** R4 applies the constraints before ranking. BM25 on the Portuguese query and the
+  English dense search each rank only the documents that meet the constraints, take their top 100, and
+  are fused with RRF. Filtering R3's fused list afterwards could leave fewer than 10 results.
+- **R5 query and model:** R5 scores (Portuguese query, review) pairs with
+  `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`. The query and the review are in the same language, as
+  in the model's training data. R5 sorts by cross-encoder score, and ties keep R4's order.
+- **Latency:** each component is timed once per query (BM25, query embedding, dense search, constraint
+  lookup, fusion, reranking). A rung's latency is the sum of the components it uses. Query translation
+  is done ahead of time and is not included; its API latency is recorded separately.
+
+## Query translation: observation before the first run (2026-11-30)
+
+Haiku translated all 25 queries in 25 calls: 1,656 input + 399 output tokens, an estimated $0.000365,
+median latency 677 ms per call. Details are in `retrieval/queries_pt_meta.json`. The translations are
+used as returned (no hand edits).
+
+- **Translating the query can choose the wrong word for the domain.** r10 asks about an "invoice".
+  Haiku translated it as *"fatura"*, a general word for a bill. Brazilian e-commerce reviews usually
+  say *"nota fiscal"* for the invoice that comes with an order.
+- **Expectation, written before seeing any results:** BM25 on the Portuguese query (the lexical half of
+  R3 to R5) will miss reviews that say "nota fiscal" but not "fatura". Only the dense half and the
+  reranker can recover them. If R3 to R5 do worse on r10 than on queries whose translation matches
+  review wording, this is a likely cause. It is one query, so it is an example, not a measured effect.
+- **Translations are otherwise faithful.** r02 and r22 end with a period, which does not change BM25.
+  r16, r20 and r24 share one translation, "A entrega atrasou", as intended: only their constraints
+  differ.
