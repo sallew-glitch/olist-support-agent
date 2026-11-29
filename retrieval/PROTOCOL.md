@@ -81,3 +81,29 @@ original and note it. No model judges relevance.
 - Small differences between rungs will not be meaningful.
 - Relevance counted only for texts in the pool: recall is not measured.
 - Models run on a CPU laptop, so latency numbers apply to this machine only.
+
+## Implementation notes (2026-11-30, before the first retrieval run)
+
+Recorded after building the index and before any query was run. The rules above are unchanged.
+
+- **Unit of retrieval:** one document per `review_id` with a non-empty message: 40,641 documents.
+  The 40,950 above counted CSV rows. 299 reviews cover several orders and appear on several rows, with
+  identical text, score and date (checked at build time). Each is indexed once and linked to all of its
+  orders.
+- **Not indexed:** 1,737 reviews that have a title but no message.
+- **Duplicate texts:** 3,925 documents repeat another document's exact text. Under the labeling rule,
+  each text is labeled once.
+- **Missing metadata:** 488 documents have no seller and 1,068 no category, because their orders have no
+  items. They can never satisfy a seller or category constraint.
+- **BM25 query form (R0, and the BM25 half of R2 and R3):** the query is lowercased and split into
+  word tokens. Each token is quoted, and the tokens are joined with OR, so a document matches if it
+  contains any of them. FTS5's default would require every word to match, which is not BM25's usual
+  behavior. No stopword list and no stemming. BM25 uses FTS5's default column weights over title and
+  message.
+- **Embedding model:** `intfloat/multilingual-e5-small`, pinned to Hugging Face commit
+  `614241f622f53c4eeff9890bdc4f31cfecc418b3`. The cross-encoder for R5 is pinned the same way when it
+  is first downloaded, and its commit is recorded with the run.
+- **One-off build cost on this laptop:** embedding all documents took 46 minutes, and the FTS5 index 0.1
+  seconds.
+- **Read-only access:** FTS5 reads `PRAGMA data_version`. The read-only authorizer now allows that one
+  pragma as a read only.

@@ -7,8 +7,14 @@ from pathlib import Path
 _ALLOWED_ACTIONS = {sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ, sqlite3.SQLITE_FUNCTION, sqlite3.SQLITE_RECURSIVE}
 
 
-def _read_only_authorizer(action, *_):
-    return sqlite3.SQLITE_OK if action in _ALLOWED_ACTIONS else sqlite3.SQLITE_DENY
+def _read_only_authorizer(action, arg1=None, arg2=None, *_):
+    if action in _ALLOWED_ACTIONS:
+        return sqlite3.SQLITE_OK
+    # FTS5 (the Phase 2 review index) reads PRAGMA data_version, a read-only change counter, to check its
+    # cache. Allowed only as a read (no value given); every other pragma stays denied.
+    if action == sqlite3.SQLITE_PRAGMA and arg1 == "data_version" and arg2 is None:
+        return sqlite3.SQLITE_OK
+    return sqlite3.SQLITE_DENY
 
 
 def connect_readonly(db_path: str | Path) -> sqlite3.Connection:

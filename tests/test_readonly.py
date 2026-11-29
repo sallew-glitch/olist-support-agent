@@ -18,6 +18,9 @@ from conftest import ORDER_LATE, SELLER_1
         "CREATE TABLE evil (x)",
         "ATTACH DATABASE 'other.db' AS other",
         "PRAGMA query_only = OFF",
+        "PRAGMA writable_schema = ON",
+        "PRAGMA journal_mode = WAL",
+        "PRAGMA data_version = 5",  # only *reading* data_version is allowed (FTS5 needs it)
     ],
 )
 def test_connection_cannot_write(conn, statement, tmp_path, monkeypatch):
@@ -50,3 +53,27 @@ def test_running_every_tool_leaves_file_unchanged(db_path):
 def test_missing_database_raises_clear_error(tmp_path):
     with pytest.raises(FileNotFoundError, match="prepare_data"):
         connect_readonly(tmp_path / "nope.db")
+
+
+def test_fts5_search_works_read_only_and_leaves_file_unchanged(tmp_path):
+    """The Phase 2 review index is an FTS5 table; it must be searchable through the same read-only guards."""
+    path = tmp_path / "fts.db"
+    w = sqlite3.connect(path)
+    w.executescript("""
+        CREATE TABLE docs (doc_id INTEGER PRIMARY KEY, message TEXT);
+        INSERT INTO docs VALUES (0, 'O produto não chegou'), (1, 'Entrega rápida');
+        CREATE VIRTUAL TABLE docs_fts USING fts5(message, content='docs', content_rowid='doc_id',
+                                                 tokenize='unicode61 remove_diacritics 2');
+        INSERT INTO docs_fts(docs_fts) VALUES ('rebuild');
+    """)
+    w.commit()
+    w.close()
+    before = hashlib.sha256(path.read_bytes()).hexdigest()
+    conn = connect_readonly(path)
+    hits = conn.execute("SELECT rowid FROM docs_fts WHERE docs_fts MATCH 'nao OR rapida' ORDER BY rowid").fetchall()
+    assert [h[0] for h in hits] == [0, 1]
+    assert conn.execute("PRAGMA data_version").fetchone()[0] >= 1
+    with pytest.raises(sqlite3.DatabaseError):
+        conn.execute("INSERT INTO docs_fts(docs_fts) VALUES ('rebuild')")
+    conn.close()
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == before
