@@ -20,3 +20,6 @@ dist/
 
 # Personal notes (not part of the project)
 brand-context.md
+
+# Local translation cache for the labeling pool (rebuilt from the sheet; not needed in the repo)
+retrieval/labels/translations.csv

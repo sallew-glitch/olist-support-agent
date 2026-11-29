@@ -299,7 +299,8 @@ Changes made: the CSV files are loaded into a local SQLite database. Review text
 numeric review scores are kept.
 
 Files in scoring/ contain identifiers and values derived from the dataset and are shared under
-CC BY-NC-SA 4.0.
+CC BY-NC-SA 4.0. retrieval/labels/pool_sheet.csv contains 768 review texts from the dataset (the Phase 2
+labeling pool) with English translations made by Claude Haiku, and is shared under CC BY-NC-SA 4.0 too.
 
 This is a non-commercial portfolio and educational demo on public data, not a production system.
 
