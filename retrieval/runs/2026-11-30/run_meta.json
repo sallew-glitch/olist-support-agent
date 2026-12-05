@@ -1,0 +1,104 @@
+{
+  "run": "2026-11-30",
+  "run_at_utc": "2026-11-29T21:06:51Z",
+  "rungs": {
+    "R0": "bm25-en",
+    "R1": "dense-en",
+    "R2": "hybrid-en",
+    "R3": "hybrid-pt",
+    "R4": "filtered",
+    "R5": "reranked"
+  },
+  "top_k": 10,
+  "rrf_k": 60,
+  "fuse_depth": 100,
+  "rerank_depth": 50,
+  "embed_model": "intfloat/multilingual-e5-small",
+  "embed_model_revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+  "rerank_model": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+  "rerank_model_revision": "1427fd652930e4ba29e8149678df786c240d8825",
+  "rerank_query": "Portuguese translation (query_pt)",
+  "index_meta": {
+    "csv_rows": 99224,
+    "rows_with_message": 40950,
+    "docs": 40641,
+    "title_only_reviews_skipped": 1737,
+    "docs_on_several_orders": 299,
+    "duplicate_texts": 3925,
+    "embed_model": "intfloat/multilingual-e5-small",
+    "embed_model_revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+    "embed_dim": 384,
+    "embed_seconds": 2760.0,
+    "fts_tokenizer": "unicode61 remove_diacritics 2",
+    "built_at_utc": "2026-11-29T12:10:27Z",
+    "doc_sellers_rows": 41217,
+    "doc_categories_rows": 40116,
+    "docs_without_seller": 488,
+    "docs_without_category": 1068,
+    "fts_build_seconds": 0.12
+  },
+  "constraint_candidates": {
+    "r16": {
+      "meet_constraints": 4274
+    },
+    "r17": {
+      "meet_constraints": 2578
+    },
+    "r18": {
+      "meet_constraints": 2706
+    },
+    "r19": {
+      "meet_constraints": 2488
+    },
+    "r20": {
+      "meet_constraints": 913
+    },
+    "r21": {
+      "meet_constraints": 865
+    },
+    "r22": {
+      "meet_constraints": 810
+    },
+    "r23": {
+      "meet_constraints": 857
+    },
+    "r24": {
+      "meet_constraints": 3798
+    },
+    "r25": {
+      "meet_constraints": 3395
+    }
+  },
+  "pool": {
+    "items": 768,
+    "seed": 20261130,
+    "items_per_query": {
+      "r01": 28,
+      "r02": 34,
+      "r03": 25,
+      "r04": 22,
+      "r05": 36,
+      "r06": 27,
+      "r07": 27,
+      "r08": 28,
+      "r09": 26,
+      "r10": 27,
+      "r11": 29,
+      "r12": 34,
+      "r13": 29,
+      "r14": 24,
+      "r15": 27,
+      "r16": 31,
+      "r17": 34,
+      "r18": 35,
+      "r19": 39,
+      "r20": 30,
+      "r21": 33,
+      "r22": 34,
+      "r23": 37,
+      "r24": 30,
+      "r25": 42
+    },
+    "distinct_texts": 545
+  }
+}
