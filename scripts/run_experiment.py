@@ -106,6 +106,7 @@ def main() -> int:
             sessions[(spec.model, spec.hints)] = Session(argparse.Namespace(
                 config=None, provider=None, model=spec.model, base_url=None,
                 max_iterations=None, timeout=None, token_budget=None, hints=spec.hints,
+                search="off",  # the hints experiment ran without review search; keep it reproducible
             ))
         return sessions[(spec.model, spec.hints)].ask(QUESTIONS[spec.question_id], traces_dir=out)
 

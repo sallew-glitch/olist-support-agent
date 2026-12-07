@@ -9,6 +9,10 @@ traces_dir = "traces"
 prices_path = "prices.toml"
 # "off" hides hint fields (delivery `note`, list `truncated`) from the model, for the hints experiment.
 hints = "on"
+# "on" offers the search_reviews tool over customer review texts (Phase 2; needs the review index,
+# built by scripts/build_review_index.py). "off" gives exactly the Phase 1 agent: same tools, same prompt.
+search = "on"
+review_index_dir = "data"
 
 [limits]
 max_iterations = 8        # max LLM calls per run

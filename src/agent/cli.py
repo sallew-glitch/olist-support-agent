@@ -21,6 +21,30 @@ def add_common_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--timeout", type=float, help="Wall-clock seconds per run")
     parser.add_argument("--token-budget", type=int, help="Max input+output tokens per run")
     parser.add_argument("--hints", choices=("on", "off"), help="Show hint fields to the model (default: on)")
+    parser.add_argument("--search", choices=("on", "off"),
+                        help="Offer the search_reviews tool (default: from config.toml); off = the Phase 1 agent")
+
+
+def make_search(settings: Settings):
+    """The session's review search. Fails here, before any paid call, if it could not work."""
+    import importlib.util
+
+    from agent.review_search import ReviewSearch, missing_files
+
+    missing = missing_files(settings.review_index_dir)
+    if missing:
+        raise ValueError(f"Review search is on but the review index is missing: {missing}. Build it with "
+                         "scripts/build_review_index.py, or pass --search off.")
+    if importlib.util.find_spec("sentence_transformers") is None:
+        raise ValueError("Review search is on but sentence-transformers is not installed. Run "
+                         "pip install -e \".[retrieval]\", or pass --search off.")
+    search = ReviewSearch(settings.review_index_dir)
+    print("Loading review search (about 15 s)...", file=sys.stderr)
+    try:
+        search.load()  # now, not inside a run: loading would use a quarter of the run's time limit
+    except OSError as e:  # e.g. the pinned model is not in the local cache
+        raise ValueError(f"Review search could not load: {e}. Pass --search off to run without it.") from e
+    return search
 
 
 class Session:
@@ -37,15 +61,18 @@ class Session:
             timeout_seconds=args.timeout,
             token_budget=args.token_budget,
             hints=args.hints,
+            search=getattr(args, "search", None),
         )
         self.conn = connect_readonly(self.settings.db_path)
         self.prices = load_prices(self.settings.prices_path)
         self.llm = make_client(self.settings.provider, self.settings.model, self.settings.provider_options)
+        self.search = make_search(self.settings) if self.settings.search else None
 
     def ask(self, question: str, traces_dir=None) -> RunResult:
         with Tracer(traces_dir or self.settings.traces_dir) as tracer:
             return run_agent(
-                question, self.llm, self.conn, self.settings.limits, tracer, prices=self.prices, hints=self.settings.hints
+                question, self.llm, self.conn, self.settings.limits, tracer, prices=self.prices, hints=self.settings.hints,
+                search=self.search,
             )
 
 
@@ -68,7 +95,7 @@ def print_result(result: RunResult, session: Session, verbose: bool) -> None:
         print(f"[No final answer: stopped by {result.stop_reason}]")
     if result.error:
         print(f"[Error: {result.error}]", file=sys.stderr)
-    hints = "" if session.settings.hints else " | hints: off"
+    hints = ("" if session.settings.hints else " | hints: off") + ("" if session.settings.search else " | search: off")
     print(
         f"\n[{session.settings.provider}/{session.settings.model}{hints} | stop: {result.stop_reason} | "
         f"iterations: {result.iterations} | tokens: {result.input_tokens} in / {result.output_tokens} out | "

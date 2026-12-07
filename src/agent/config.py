@@ -21,6 +21,8 @@ class Settings:
     limits: Limits
     provider_options: dict  # the [providers.<provider>] table from the config
     hints: bool = True  # False hides hint fields from the model (see agent.tools.apply_hints)
+    search: bool = False  # True offers the search_reviews tool (Phase 2); False is exactly Phase 1's agent
+    review_index_dir: Path | None = None  # where data/reviews.db and the embeddings are
 
 
 def load_dotenv(path: Path) -> None:
@@ -47,6 +49,7 @@ def load_settings(
     timeout_seconds: float | None = None,
     token_budget: int | None = None,
     hints: str | None = None,
+    search: str | None = None,
 ) -> Settings:
     config_path = Path(config_path) if config_path else DEFAULT_CONFIG
     with open(config_path, "rb") as f:
@@ -74,6 +77,9 @@ def load_settings(
     hints = hints or agent.get("hints", "on")
     if hints not in ("on", "off"):
         raise ValueError(f"hints must be 'on' or 'off', got {hints!r}")
+    search = search or agent.get("search", "off")  # a config without the key keeps Phase 1's behavior
+    if search not in ("on", "off"):
+        raise ValueError(f"search must be 'on' or 'off', got {search!r}")
 
     return Settings(
         provider=provider,
@@ -84,4 +90,6 @@ def load_settings(
         limits=limits,
         provider_options=options,
         hints=hints == "on",
+        search=search == "on",
+        review_index_dir=base / agent.get("review_index_dir", "data"),
     )

@@ -189,6 +189,16 @@ class ReviewIndex:
         mask[ids] = True
         return mask
 
+    def filtered_hybrid(self, query_en: str, query_pt: str, constraints: Constraints,
+                        top_k: int) -> tuple[list[int], int]:
+        """R4 alone, for the agent's search tool: the same ranking as run()'s R4 without computing the other
+        rungs. Returns (doc_ids best first, number of documents meeting the constraints)."""
+        qvec = self.embed_query(query_en)
+        mask = self.allowed(constraints) if constraints.active else None
+        ranked = rrf([[d for d, _ in self.bm25(query_pt, FUSE_DEPTH, mask)],
+                      [d for d, _ in self.dense(qvec, FUSE_DEPTH, mask)]])
+        return ranked[:top_k], int(mask.sum()) if mask is not None else int(self.vectors.shape[0])
+
     def run(self, query_en: str, query_pt: str, constraints: Constraints, top_k: int = 10) -> QueryResult:
         t: dict[str, float] = {}
 

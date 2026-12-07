@@ -218,12 +218,13 @@ def build_index(csv_dir: Path, olist_db: Path, out_dir: Path, embedder: Embedder
 class SentenceTransformerEmbedder:
     """multilingual-e5-small (or another model) from a pinned Hugging Face snapshot, on CPU."""
 
-    def __init__(self, model: str = EMBED_MODEL, revision: str | None = None):
+    def __init__(self, model: str = EMBED_MODEL, revision: str | None = None, local_files_only: bool = False):
         from huggingface_hub import snapshot_download
         from sentence_transformers import SentenceTransformer
 
         # Only the PyTorch safetensors weights and config/tokenizer files; skip ONNX/OpenVINO/TF/Flax copies.
-        path = Path(snapshot_download(model, revision=revision, ignore_patterns=[
+        # local_files_only: load from the local cache, never the network (the agent's search tool uses this).
+        path = Path(snapshot_download(model, revision=revision, local_files_only=local_files_only, ignore_patterns=[
             "onnx/*", "openvino/*", "*.onnx", "*.h5", "*.msgpack", "*.ot", "pytorch_model.bin", "tf_model*",
             "flax_model*", "rust_model*"]))
         self.name = model

@@ -1,7 +1,8 @@
-"""The five read-only tools the agent can call.
+"""The read-only tools the agent can call: five order and seller lookups (Phase 1), and search_reviews
+(Phase 2), which is offered only when review search is on.
 
 Every tool:
-- takes a validated ID argument (32 lowercase hex characters, like all Olist IDs),
+- takes validated arguments (Olist IDs are 32 lowercase hex characters),
 - runs fixed, parameterized SQL (model-provided strings are only ever bound as parameters),
 - returns a small JSON-serializable dict, or an {"error": {...}} object.
 """
@@ -14,6 +15,8 @@ from datetime import date
 from typing import Any, Callable
 
 ID_PATTERN = "^[0-9a-f]{32}$"
+DATE_PATTERN = "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+PATTERN_HELP = {ID_PATTERN: "32 lowercase hexadecimal characters", DATE_PATTERN: "a date in YYYY-MM-DD format"}
 MAX_ITEMS = 20
 MAX_PAYMENTS = 10
 MAX_TOP_CATEGORIES = 5
@@ -291,9 +294,53 @@ TOOLS: dict[str, Tool] = {
 }
 
 
-def tool_specs() -> list[dict]:
-    """Provider-neutral tool definitions: name, description, JSON schema."""
-    return [{"name": t.name, "description": t.description, "input_schema": t.input_schema} for t in TOOLS.values()]
+# --- search_reviews (Phase 2) -------------------------------------------------
+# Offered only when review search is on. The search itself lives in agent.review_search (it needs the review
+# index and the embedding model); here are its name, description and argument schema.
+
+SEARCH_DEFAULT_LIMIT = 5
+SEARCH_MAX_LIMIT = 6
+_QUERY_TEXT = {"type": "string", "minLength": 3, "maxLength": 200}
+
+SEARCH_TOOL = Tool(
+    "search_reviews",
+    "Search customer review texts (written in Portuguese, 2016-2018) by meaning and by words. Give the search "
+    "in English (query_en) and in Brazilian Portuguese as a customer would write it in a review (query_pt). "
+    "Optional filters: product category (English name, e.g. bed_bath_table), seller ID, review score range "
+    "(1-5) and review date range. Returns up to "
+    f"{SEARCH_MAX_LIMIT} matching reviews with score, date, categories, order IDs and text. Results are "
+    "examples that match the search, not counts.",
+    {
+        "type": "object",
+        "properties": {
+            "query_en": dict(_QUERY_TEXT, description="What to look for, in English."),
+            "query_pt": dict(_QUERY_TEXT, description="The same search in Brazilian Portuguese, worded as a "
+                                                      "customer would write it in a review."),
+            "category": {"type": "string", "maxLength": 60,
+                         "description": "Only reviews of orders with a product in this category (English name)."},
+            "seller_id": {"type": "string", "pattern": ID_PATTERN,
+                          "description": "Only reviews of orders from this seller: 32 lowercase hexadecimal characters."},
+            "min_score": {"type": "integer", "minimum": 1, "maximum": 5, "description": "Lowest review score (1-5)."},
+            "max_score": {"type": "integer", "minimum": 1, "maximum": 5, "description": "Highest review score (1-5)."},
+            "date_from": {"type": "string", "pattern": DATE_PATTERN,
+                          "description": "Earliest review date, YYYY-MM-DD (inclusive)."},
+            "date_to": {"type": "string", "pattern": DATE_PATTERN,
+                        "description": "Latest review date, YYYY-MM-DD (inclusive)."},
+            "limit": {"type": "integer", "minimum": 1, "maximum": SEARCH_MAX_LIMIT,
+                      "description": f"How many reviews to return (default {SEARCH_DEFAULT_LIMIT})."},
+        },
+        "required": ["query_en", "query_pt"],
+        "additionalProperties": False,
+    },
+    None,  # bound at call time to the session's review search (see execute_tool)
+)
+
+
+def tool_specs(search: bool = False) -> list[dict]:
+    """Provider-neutral tool definitions: name, description, JSON schema. With search off (the default),
+    exactly the five Phase 1 tools."""
+    tools = list(TOOLS.values()) + ([SEARCH_TOOL] if search else [])
+    return [{"name": t.name, "description": t.description, "input_schema": t.input_schema} for t in tools]
 
 
 def validate_args(schema: dict, args: Any) -> str | None:
@@ -308,28 +355,45 @@ def validate_args(schema: dict, args: Any) -> str | None:
             return f"Missing required argument '{name}'."
     for name, value in args.items():
         prop = schema["properties"][name]
+        if prop["type"] == "integer":
+            if not isinstance(value, int) or isinstance(value, bool):
+                return f"Argument '{name}' must be an integer."
+            if not prop["minimum"] <= value <= prop["maximum"]:
+                return f"Argument '{name}' must be between {prop['minimum']} and {prop['maximum']}."
+            continue
         if not isinstance(value, str):
             return f"Argument '{name}' must be a string."
-        if not re.fullmatch(prop["pattern"], value):
-            return f"Argument '{name}' must be 32 lowercase hexadecimal characters."
+        if len(value) < prop.get("minLength", 0) or len(value) > prop.get("maxLength", len(value)):
+            return (f"Argument '{name}' must be {prop.get('minLength', 0)} to "
+                    f"{prop.get('maxLength', len(value))} characters long.")
+        if "pattern" in prop and not re.fullmatch(prop["pattern"], value):
+            return f"Argument '{name}' must be {PATTERN_HELP.get(prop['pattern'], 'in the expected format')}."
     return None
 
 
-def execute_tool(conn: sqlite3.Connection, name: str, args: Any) -> dict:
-    """Run one tool call. Never raises: every failure becomes an error object for the model."""
-    tool = TOOLS.get(name)
-    if tool is None:
-        return error("unknown_tool", f"No tool named '{name}'. Available: {sorted(TOOLS)}.")
+def execute_tool(conn: sqlite3.Connection, name: str, args: Any, search=None) -> dict:
+    """Run one tool call. Never raises: every failure becomes an error object for the model.
+    search: the session's review search (agent.review_search.ReviewSearch), or None when search is off,
+    in which case search_reviews does not exist."""
+    if name == SEARCH_TOOL.name and search is not None:
+        tool, func = SEARCH_TOOL, lambda _conn, a: search.search(a)
+    else:
+        tool = TOOLS.get(name)
+        if tool is None:
+            available = sorted(TOOLS) + ([SEARCH_TOOL.name] if search is not None else [])
+            return error("unknown_tool", f"No tool named '{name}'. Available: {available}.")
+        func = tool.func
     problem = validate_args(tool.input_schema, args)
     if problem:
         return error("invalid_arguments", problem)
     try:
-        result = tool.func(conn, args)
+        result = func(conn, args)
     except sqlite3.Error as e:
         return error("database_error", f"{type(e).__name__}: {e}")
     except Exception as e:  # a bug in a tool should not crash the run
         return error("tool_failed", f"{type(e).__name__}: {e}")
-    if len(json.dumps(result)) > MAX_RESULT_CHARS:
+    # Measured as the model sees it (the loop sends results with ensure_ascii=False).
+    if len(json.dumps(result, ensure_ascii=False)) > MAX_RESULT_CHARS:
         return error("result_too_large", f"Result exceeded {MAX_RESULT_CHARS} characters.")
     return result
 
