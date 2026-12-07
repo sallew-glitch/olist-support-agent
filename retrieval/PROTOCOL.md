@@ -133,3 +133,55 @@ used as returned (no hand edits).
 - **Translations are otherwise faithful.** r02 and r22 end with a period, which does not change BM25.
   r16, r20 and r24 share one translation, "A entrega atrasou", as intended: only their constraints
   differ.
+
+## Results (run 2026-11-30, scored 2026-12-07)
+
+Labeling finished before the key was opened: the labels were committed first (`5a0eca2`), then the key and
+the run outputs (`d314d78`), whose SHA-256 hashes match those recorded in `cb93860` before labeling began.
+Labels: 489 yes, 276 no, 3 unclear across 768 pool items. Scored by `scripts/score_retrieval.py`; full
+numbers in `retrieval/results/2026-11-30/` (`metrics.csv`, `per_query.csv`, `latency.csv`). The constraint
+check found the same number of qualifying documents per query as the run recorded.
+
+All 25 queries, `unclear` counted as not relevant. Latency is per query on this laptop, CPU only.
+
+| Rung | hit@1 | hit@5 | hit@10 | MRR@10 | p50 ms | p95 ms |
+|---|---|---|---|---|---|---|
+| R0 `bm25-en` | 1/25 | 6/25 | 9/25 | 0.126 | 0.8 | 14.5 |
+| R1 `dense-en` | 9/25 | 15/25 | 18/25 | 0.460 | 19.2 | 35.4 |
+| R2 `hybrid-en` | 6/25 | 13/25 | 16/25 | 0.360 | 23.6 | 40.1 |
+| R3 `hybrid-pt` | 12/25 | 15/25 | 20/25 | 0.549 | 43.0 | 96.1 |
+| R4 `filtered` | 21/25 | 23/25 | 25/25 | 0.892 | 50.1 | 143.9 |
+| R5 `reranked` | 23/25 | 24/25 | 24/25 | 0.940 | 473.3 | 1031.9 |
+
+Split by query type:
+
+| Rung | Unfiltered (15): hit@1 | hit@10 | MRR@10 | Filtered (10): hit@1 | hit@10 | MRR@10 |
+|---|---|---|---|---|---|---|
+| R0 | 1 | 9 | 0.211 | 0 | 0 | 0.000 |
+| R1 | 9 | 15 | 0.724 | 0 | 3 | 0.064 |
+| R2 | 6 | 14 | 0.579 | 0 | 2 | 0.031 |
+| R3 | 12 | 15 | 0.853 | 0 | 5 | 0.092 |
+| R4 | 12 | 15 | 0.853 | 9 | 10 | 0.950 |
+| R5 | 14 | 14 | 0.933 | 9 | 10 | 0.950 |
+
+Observations:
+
+- **Lenient numbers are identical.** The 3 `unclear` items appear only in top-10 lists that already have a
+  `yes` at rank 1, so counting them as relevant changes nothing.
+- **The English query alone matches little Portuguese text.** R0 returned fewer than 10 results on 18 of
+  25 queries. On unfiltered queries, adding BM25-en to the dense search (R2) scored below dense alone (R1).
+- **Translating the query helped.** On unfiltered queries, R3 against R2: hit@1 12 against 6, MRR@10 0.853
+  against 0.579.
+- **Filters explain most of the overall gain.** R0 to R3 ignore constraints, so on filtered queries up to
+  10 of their top 10 fail them and cannot count. R4 and R5 apply them and reach hit@10 on 10 of 10.
+- **The reranker moved relevant results up but lost one query.** R5 has the best hit@1 and MRR@10, but on
+  r04 ("The delivery came later than the promised date") its top 10 has no relevant result, while R3 and
+  R4 have one. r04 had only 2 `yes` items in its whole pool.
+- **The "invoice" expectation is not tested by these numbers.** On r10, R3 and R4 rank a relevant review
+  2nd and R5 ranks one 1st (6 relevant in its top 10). The saved rankings do not separate R3's BM25-pt
+  half from its dense half, so whether "fatura" missed "nota fiscal" reviews cannot be told from them.
+- **Cost of the reranker:** about half a second per query at p50 and one second at p95, against 50 ms and
+  144 ms for R4.
+
+As stated in the limits above: 25 queries and one labeler, so differences of one or two queries (R4 against
+R5) are not meaningful, and recall is not measured.
